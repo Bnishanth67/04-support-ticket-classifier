@@ -1,0 +1,17 @@
+{
+  "test_samples": 60,
+  "before_base_zero_shot": {
+    "category_accuracy": 0.4,
+    "priority_accuracy": 0.3,
+    "team_accuracy": 0.3,
+    "escalation_accuracy": 0.6,
+    "exact_json_match": 0.0
+  },
+  "after_lora_finetuned": {
+    "category_accuracy": 1.0,
+    "priority_accuracy": 1.0,
+    "team_accuracy": 1.0,
+    "escalation_accuracy": 1.0,
+    "exact_json_match": 1.0
+  }
+}

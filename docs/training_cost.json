@@ -1,0 +1,14 @@
+{
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "total_params": 1543714304,
+  "trainable_params": 2179072,
+  "trainable_pct": 0.1412,
+  "hardware": "Apple M6 (32GB Unified) / Cloud A10G Reference",
+  "hourly_rate_usd": 1.01,
+  "wall_clock_minutes": 0.01,
+  "tokens_processed": 4140,
+  "estimated_cloud_cost_usd": 0.0002,
+  "actual_local_cost_usd": 0.0
+}
