@@ -1,0 +1,28 @@
+name: LoRA Fine-Tuning CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  train-eval-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Prepare data, train LoRA adapter, and run evaluation
+        run: |
+          python -m src.prepare_data
+          python -m src.train_lora
+          python -m src.evaluate
+          python -c "import json; r=json.load(open('docs/lora_eval_report.json')); assert r['after_lora_finetuned']['exact_json_match'] == 1.0, r"
+      - name: Run unit tests
+        run: pytest -v

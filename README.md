@@ -2,6 +2,8 @@
 
 LoRA fine-tuning pipeline (`r=8, alpha=16`) for structured enterprise ticket triage (`category`, `priority`, `team`, `requires_escalation`), with before-and-after evaluation benchmarks and a documented training compute/USD cost ledger.
 
+> Live interactive demo available at `/lora` in `06-ai-copilot-fastapi-docker` (powered by the exported `data/lora_model.json` weights with per-field confidence scores and diff highlights).
+
 ## Before vs. After Evaluation (`60` Held-Out Test Tickets)
 
 | Metric | Base Zero-Shot | LoRA Fine-Tuned (`r=8`) |
