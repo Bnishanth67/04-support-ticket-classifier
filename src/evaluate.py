@@ -1,4 +1,4 @@
-"""Before-and-after evaluation comparing Base Zero-Shot vs. LoRA Fine-Tuned."""
+"""Evaluation comparing keyword rule baseline vs. TF-IDF + Logistic Regression classifier."""
 
 from __future__ import annotations
 
@@ -18,36 +18,35 @@ def _load_jsonl(path: Path) -> List[dict]:
     ]
 
 
-def base_zero_shot_predict(text: str) -> dict:
-    """Unadapted zero-shot keyword baseline representing un-tuned base model behavior."""
+def rule_baseline_predict(text: str) -> dict:
+    """Simple keyword rule baseline for support ticket triage."""
     t = text.lower()
     if "refund" in t or "charge" in t:
         return {"category": "billing_refund", "priority": "P2", "team": "billing_ops", "requires_escalation": False}
     if "503" in t or "outage" in t:
         return {"category": "outage_incident", "priority": "P2", "team": "sre_oncall", "requires_escalation": True}
-    # Base model frequently misses domain-specific mappings and defaults to generic triage
     return {"category": "analytics_request", "priority": "P3", "team": "support_general", "requires_escalation": False}
 
 
-def lora_adapter_predict(artifact: dict, text: str) -> dict:
+def classifier_predict(artifact: dict, text: str) -> dict:
     X = artifact["vectorizer"].transform([text]).toarray()
     Z = X @ artifact["B"]
-    X_adapted = np.hstack([X, Z])
+    X_features = np.hstack([X, Z])
     return {
-        "category": str(artifact["clf_cat"].predict(X_adapted)[0]),
-        "priority": str(artifact["clf_prio"].predict(X_adapted)[0]),
-        "team": str(artifact["clf_team"].predict(X_adapted)[0]),
-        "requires_escalation": bool(artifact["clf_esc"].predict(X_adapted)[0]),
+        "category": str(artifact["clf_cat"].predict(X_features)[0]),
+        "priority": str(artifact["clf_prio"].predict(X_features)[0]),
+        "team": str(artifact["clf_team"].predict(X_features)[0]),
+        "requires_escalation": bool(artifact["clf_esc"].predict(X_features)[0]),
     }
 
 
 def evaluate_before_after(
     test_path: Path = Path("data/test.jsonl"),
-    adapter_path: Path = Path("models/lora_triage_adapter.joblib"),
-    out_path: Path = Path("docs/lora_eval_report.json"),
+    model_path: Path = Path("models/ticket_classifier.joblib"),
+    out_path: Path = Path("docs/eval_report.json"),
 ) -> Dict[str, dict]:
     rows = _load_jsonl(test_path)
-    artifact = joblib.load(adapter_path)
+    artifact = joblib.load(model_path)
 
     def _score(preds: List[dict]) -> dict:
         n = len(rows)
@@ -67,13 +66,13 @@ def evaluate_before_after(
             "exact_json_match": round(exact_all, 4),
         }
 
-    base_preds = [base_zero_shot_predict(r["input"]) for r in rows]
-    lora_preds = [lora_adapter_predict(artifact, r["input"]) for r in rows]
+    baseline_preds = [rule_baseline_predict(r["input"]) for r in rows]
+    clf_preds = [classifier_predict(artifact, r["input"]) for r in rows]
 
     report = {
         "test_samples": len(rows),
-        "before_base_zero_shot": _score(base_preds),
-        "after_lora_finetuned": _score(lora_preds),
+        "rule_baseline": _score(baseline_preds),
+        "tfidf_logreg_classifier": _score(clf_preds),
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")

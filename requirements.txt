@@ -1,6 +1,4 @@
-transformers
-peft
-datasets
-accelerate
-torch
+scikit-learn
+numpy
+joblib
 pytest
